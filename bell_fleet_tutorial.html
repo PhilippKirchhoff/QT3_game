@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bell Fleet: Briefing</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+<!--HW_CONFIG-->
+<style>
+:root{--bg:#03050d;--text:#dce8ff;--mute:#7e92bd;--alice:#5ee7ff;--bob:#ff7ad9;--foe:#ff5d4d;--gold:#ffd36b;--ok:#6dffb0;--holo:#5ee7ff}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#101d44,var(--bg) 62%);color:var(--text);font-family:"Chakra Petch",system-ui,sans-serif}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:10px 14px 28px}
+.chf{--c:22px;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--mute);margin-bottom:6px}
+#lamps{display:flex;gap:5px}#lamps i{width:22px;height:5px;background:#16234a;border-radius:2px}#lamps i.d{background:var(--ok);box-shadow:0 0 6px #6dffb066}#lamps i.n{background:var(--gold);box-shadow:0 0 8px var(--gold);animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.4}}
+.mode{display:flex;gap:7px;align-items:center}.mode i{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}.mode.live i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+svg{display:block;width:100%;height:auto}
+.holo{background:var(--holo);padding:1.5px;--c:22px;margin-top:4px}
+.hin{position:relative;overflow:hidden;--c:21px;padding:22px 28px;background:linear-gradient(#0b3a55e6,#06223cdd),repeating-linear-gradient(0deg,#5ee7ff18 0 1px,#0000 1px 3px);color:#cdf6ff;min-height:250px}
+.hin::before{content:"";position:absolute;left:0;right:0;height:30px;top:-34px;background:linear-gradient(#0000,#5ee7ff2e,#0000);animation:sc 4s linear infinite;pointer-events:none}
+@keyframes sc{to{top:110%}}
+h2{margin:0 0 10px;color:var(--holo);text-shadow:0 0 10px var(--holo);font-size:1.3rem;font-weight:600}
+p{line-height:1.5;margin:8px 0;max-width:80ch}.mute{color:#7fc7d8}.err{color:var(--foe);min-height:1.2em}
+.lcd{display:block;width:220px;font:600 1.8rem "Chakra Petch",system-ui,sans-serif;color:var(--alice);background:#02101a;border:1px solid #1b4a5c;padding:4px 14px;text-shadow:0 0 12px var(--alice);box-shadow:inset 0 0 14px #000;text-align:right;margin:12px 0 4px}
+.lcd:focus{outline:2px solid var(--gold);outline-offset:2px}
+.bar{height:6px;background:#0a2a40;margin:10px 0}.bar u{display:block;height:100%;width:0;background:linear-gradient(90deg,#5ee7ff,#ffd36b);transition:width .3s}
+.mr{display:grid;grid-template-columns:1.2fr 1.4fr .8fr;padding:5px 8px;border-bottom:1px dashed #5ee7ff30;font-variant-numeric:tabular-nums;color:#7fc7d8}.mr.on{background:#ffd36b18;color:#fff}.mr b{color:var(--gold);text-align:right}
+.big{font-size:2rem;font-weight:600;color:var(--gold);text-shadow:0 0 12px #ffd36b88}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.btn{--c:12px;font:600 1rem "Chakra Petch",system-ui,sans-serif;border:0;padding:12px 28px;cursor:pointer;text-decoration:none;display:inline-block;color:#03121c;background:linear-gradient(90deg,#5ee7ff,#b6f6ff,#5ee7ff);background-size:200% 100%;animation:sw 3s linear infinite;transition:transform .12s,filter .2s}
+.btn:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}.btn:active:not(:disabled){transform:scale(.96)}
+.btn:disabled{animation:none;background:#1a2a4a;color:#5d6e99;cursor:not-allowed}
+.btn.sec{background:#14224a;color:var(--alice);animation:none}.btn.go{background:linear-gradient(90deg,#ffd36b,#fff0c0,#ffd36b);background-size:200% 100%}
+@keyframes sw{to{background-position:-200% 0}}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.blink{animation:bl 1.4s infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main>
+<div class="top"><div id="lamps"></div><div class="mode" id="mode"><i></i><span id="modet"></span></div></div>
+<svg viewBox="0 0 900 290" role="img" aria-label="Alice and Bob's polarizer shields">
+<g transform="translate(450,150)"><path d="M-40,8 L-18,-14 L18,-14 L40,8 L22,18 L-22,18Z" fill="#2a1418" stroke="var(--foe)" stroke-width="1.5"/><circle r="6" cy="0" fill="var(--foe)"/><circle r="2.5" fill="#fff"/></g>
+<g id="shA" transform="translate(190,150)"></g><g id="shB" transform="translate(710,150)"></g>
+<text x="190" y="278" text-anchor="middle" fill="var(--alice)" font-size="18" font-weight="600">Alice</text>
+<text x="710" y="278" text-anchor="middle" fill="var(--bob)" font-size="18" font-weight="600">Bob</text>
+</svg>
+<div class="holo chf"><div class="hin chf"><div id="body"></div>
+<div class="nav"><button class="btn sec chf" id="back" style="--c:10px">◂ Back</button><span id="navr"><button class="btn chf" id="next">Continue ▸</button></span></div></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const fmt=x=>(+x).toFixed(1).replace(/\.0$/,''),frame=()=>new Promise(r=>requestAnimationFrame(r));
+
+/* ===================== STORY TEXT: edit freely ===================== */
+const STORY=["You are the leader of an intergalactic space troop. The enemy possesses a weapon that continually shoots lasers, and you are trying to figure out how this weapon operates.",
+"Two of your warriors, Alice and Bob, are blocking the enemy’s attacks using special polarizer shields. They do this by selecting a pair of angles each and measuring the lasers from the enemy, which either blocks or allows the laser. Alice and Bob cannot communicate because they are dispatched light-years away; you are the only person they have any contact with.",
+"The enemy weapon can either be quantum or classical. You will be tasked with figuring out which of the two the weapon is in order to better fortify your troop’s defense strategy. Your main method of figuring this out will be calculating a special value known as S. If this value is greater than 2, the enemy’s weapon is quantum; if it isn’t, then the results are inconclusive."];
+
+/* ===================== HARDWARE LINK =====================
+   When served by server.py, the page is given window.__HW_CONFIG__ and every measurement calls
+   /measure -> set_polarizers() + count_coincidences() in server.py. Opened directly, it simulates. */
+const HW=Object.assign({integrationSeconds:1,groundTruth:'quantum'},window.__HW_CONFIG__||{}),LIVE=!!window.__HW_CONFIG__;
+const gauss=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return(u-3)*Math.SQRT2};
+function sample(A,B){const th=(B-A)*Math.PI/180;let w;
+ if(HW.groundTruth==='quantum')w=.5*Math.cos(th)**2;else{let f=((th%Math.PI)+Math.PI)%Math.PI;if(f>Math.PI/2)f=Math.PI-f;w=.5-f/Math.PI}
+ const m=2400*HW.integrationSeconds*(.85*w+.0375);return Math.max(0,Math.round(m+Math.sqrt(m)*gauss()))}
+async function getCount(A,B){   // A = Polarizer 1 (Alice) angle, B = Polarizer 2 (Bob) angle, degrees
+ const alpha=((A%180)+180)%180,beta=((B%180)+180)%180;
+ if(LIVE){const r=await fetch(`/measure?alpha=${alpha}&beta=${beta}&seconds=${HW.integrationSeconds}`);if(!r.ok)throw new Error(await r.text());const j=await r.json(),hw=j.source==='hardware';$('mode').className='mode'+(hw?' live':'');$('modet').textContent=hw?'Counts coming from your hardware':'Server connected, but count_coincidences() returned None: simulating';return j.coincidences}
+ return sample(A,B)}
+// ===== YOUR PHYSICS: counts [C_VV, C_HH, C_VH, C_HV] of one angle pair -> probabilities -> E =====
+function pairingE(c){const N=c.reduce((x,y)=>x+y,0)||1,P=c.map(v=>v/N);return{P,E:P[0]+P[1]-P[2]-P[3]}}
+// calculate_e(a,b): the four measurements behind one E (H = polarizer turned +90 degrees)
+const settings=(a,b)=>[[a,b],[a+90,b+90],[a,b+90],[a+90,b]];
+
+/* ===================== SHIELDS ===================== */
+function shield(id,col){const g=$(id);
+ mk('circle',{r:92,fill:'none',stroke:col,'stroke-opacity':.15,'stroke-width':8},g);
+ mk('circle',{r:78,fill:col,'fill-opacity':.06,stroke:col,'stroke-width':2},g);
+ const o={ang:null,ang2:null,n1:'',n2:''};
+ o.l2=mk('line',{x1:-92,x2:92,stroke:col,'stroke-width':2,'stroke-dasharray':'5 6',opacity:.55},g);
+ o.l1=mk('line',{x1:-100,x2:100,stroke:col,'stroke-width':4,'stroke-linecap':'round'},g);
+ o.t1=mk('text',{fill:col,'font-size':15,'font-weight':600,'text-anchor':'middle'},g);
+ o.t2=mk('text',{fill:col,'font-size':14,'text-anchor':'middle',opacity:.75},g);
+ mk('circle',{r:4,fill:'#fff'},g);return o}
+function draw(o){const put=(l,t,ang,n)=>{const on=ang!=null;l.style.display=t.style.display=on?'':'none';if(!on)return;
+  const a=((ang%180)+180)%180,r=a*Math.PI/180;l.setAttribute('transform',`rotate(${-ang})`);t.setAttribute('x',120*Math.cos(r));t.setAttribute('y',-120*Math.sin(r)+5);t.textContent=n+fmt(a)+'°'};
+ put(o.l1,o.t1,o.ang,o.n1);put(o.l2,o.t2,o.ang2,o.n2)}
+const SH={A:shield('shA','#5ee7ff'),B:shield('shB','#ff7ad9')};
+function cur(){const x={a1:D.a1,a2:D.a2,b1:D.b1,b2:D.b2};
+ if(slide>=7){x.a1=0;x.b1=22.5;x.a2=D.d==null?null:D.d;x.b2=D.d==null?null:22.5+D.d}return x}
+function idleScene(){const x=cur();Object.assign(SH.A,{ang:x.a1,ang2:x.a2,n1:'a ',n2:'a′ '});Object.assign(SH.B,{ang:x.b1,ang2:x.b2,n1:'b ',n2:'b′ '});draw(SH.A);draw(SH.B)}
+async function rotTo(A,B,ms=700){Object.assign(SH.A,{ang2:null,n1:''});Object.assign(SH.B,{ang2:null,n1:''});
+ const A0=SH.A.ang??0,B0=SH.B.ang??0,t0=performance.now();
+ for(;;){const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-2*(1-k)**2;SH.A.ang=A0+(A-A0)*e;SH.B.ang=B0+(B-B0)*e;draw(SH.A);draw(SH.B);if(k>=1)break;await frame()}}
+
+/* ===================== MEASURE S ===================== */
+const LBL=['E(a, b)','E(a, b′)','E(a′, b)','E(a′, b′)'];
+async function measureS(x){const pairs=[[x.a1,x.b1],[x.a1,x.b2],[x.a2,x.b1],[x.a2,x.b2]],E=[];let n=0;
+ for(let r=0;r<4;r++){const[a,b]=pairs[r],cs=[];$('m'+r).classList.add('on');$('ma'+r).textContent=`${fmt(a)}° / ${fmt(b)}°`;
+  for(const[A,B]of settings(a,b)){await rotTo(A,B);$('st').textContent=`Measurement ${n+1} of 16: Alice axis ${fmt(A%180)}°, Bob axis ${fmt(B%180)}°`;cs.push(await getCount(A,B));n++;$('pb').style.width=n/16*100+'%'}
+  const q=pairingE(cs);E.push(q.E);$('me'+r).textContent=q.E.toFixed(2);$('m'+r).classList.remove('on');console.log(LBL[r],{counts:cs,P:q.P,E:q.E})}
+ return{E,S:E[0]-E[1]+E[2]+E[3]}}
+function showResult(r){r.E.forEach((e,i)=>{$('me'+i).textContent=e.toFixed(2)});$('pb').style.width='100%';$('st').textContent='Measurements complete.';
+ const x=cur();[[x.a1,x.b1],[x.a1,x.b2],[x.a2,x.b1],[x.a2,x.b2]].forEach(([a,b],i)=>$('ma'+i).textContent=`${fmt(a)}° / ${fmt(b)}°`);
+ $('sres').innerHTML=`<p>We calculate the S-value for these angles, which gives us: <span class="big">S = ${r.S.toFixed(2)}</span></p><p>${slide===6?"Let's try to find the largest possible value of S to ensure our verdict.":"One offset isn't enough to be sure. Let's see how S changes with the offset."}</p>`;idleScene()}
+async function startMeasure(){const x=cur(),key=[x.a1,x.a2,x.b1,x.b2].join();
+ if(R[slide]&&R[slide].key===key){showResult(R[slide]);ui();return}
+ busy=true;ui();
+ try{const r=await measureS(x);r.key=key;R[slide]=r;busy=false;showResult(r)}
+ catch(e){busy=false;$('st').textContent='Hardware error: '+e.message;$('sres').innerHTML='<button class="btn chf" id="retry">Retry</button>';$('retry').onclick=startMeasure}
+ ui()}
+
+/* ===================== SLIDES ===================== */
+const INP={2:['a1',"Please enter Alice's first angle a (between 0 and 360 degrees):"],3:['a2',"Please enter Alice's second angle a′ (between 0 and 360 degrees):"],4:['b1',"Please enter Bob's first angle b (between 0 and 360 degrees):"],5:['b2',"Please enter Bob's second angle b′ (between 0 and 360 degrees):"],
+ 7:['d',"This time we'll fix Alice's first angle at 0° and Bob's first angle at 22.5°. You choose the offset d between each ship's first and second angles (Alice: 0° and d, Bob: 22.5° and 22.5° + d). Input a difference (0 to 360):"]};
+let slide=0,busy=false,D={a1:null,a2:null,b1:null,b2:null,d:null},R={};
+const measHTML=()=>'<div class="bar"><u id="pb"></u></div><p class="mute" id="st">Preparing…</p>'+LBL.map((l,i)=>`<div class="mr" id="m${i}"><span>${l}</span><span id="ma${i}"></span><b id="me${i}">—</b></div>`).join('')+'<div id="sres"></div>';
+function chart(){const X=d=>40+d/180*460,Y=s=>190-s/3*170;let p='';for(let d=0;d<=180;d+=3)p+=(d?'L':'M')+X(d).toFixed(1)+','+Y(Math.SQRT2*(1+Math.sin(2*d*Math.PI/180))).toFixed(1);
+ const r=R[8],pt=r?`<circle cx="${X(D.d%180)}" cy="${Y(r.S)}" r="6" fill="#ffd36b"/><text x="${X(D.d%180)+10}" y="${Y(r.S)-8}" fill="#ffd36b" font-size="12">your S = ${r.S.toFixed(2)}</text>`:'';
+ return `<svg viewBox="0 0 540 220" style="max-width:640px"><rect x="40" y="20" width="460" height="170" fill="none" stroke="#2a4a66"/><line x1="40" x2="500" y1="${Y(2)}" y2="${Y(2)}" stroke="#ffd36b" stroke-dasharray="5 5"/><text x="46" y="${Y(2)-5}" fill="#ffd36b" font-size="11">preset limit S = 2</text>
+ <path d="${p}" fill="none" stroke="#5ee7ff" stroke-width="2.5"/><line x1="${X(45)}" x2="${X(45)}" y1="20" y2="190" stroke="#6dffb0" stroke-dasharray="3 4" opacity=".6"/><text x="${X(45)+5}" y="34" fill="#6dffb0" font-size="12">peak at 45°</text>${pt}
+ <text x="40" y="208" fill="#7fc7d8" font-size="11">0°</text><text x="270" y="208" fill="#7fc7d8" font-size="11" text-anchor="middle">offset d</text><text x="500" y="208" fill="#7fc7d8" font-size="11" text-anchor="end">180°</text><text x="34" y="${Y(0)}" fill="#7fc7d8" font-size="11" text-anchor="end">0</text><text x="34" y="${Y(2.83)+4}" fill="#7fc7d8" font-size="11" text-anchor="end">2.83</text></svg><p class="mute" style="margin:0">Cyan: ideal quantum prediction. Gold: your measurement.</p>`}
+function slideHTML(){const I=INP[slide];
+ if(slide===0)return '<h2>Hidden Variable Theory: The Game</h2><p class="mute blink">Press any key to continue</p>';
+ if(slide===1)return '<h2>Mission briefing</h2>'+STORY.map(t=>`<p>${t}</p>`).join('');
+ if(slide===6||slide===8)return `<h2>${slide===6?'Your angles':'Your offset'}: measuring S</h2><p>We measure four correlations E and combine them: S = E(a,b) − E(a,b′) + E(a′,b) + E(a′,b′).</p>`+measHTML();
+ if(slide===9)return '<h2>Searching for the strongest signal</h2><p>We can do this by optimizing S over different values of the difference between Alice and Bobs two angles!</p>';
+ if(slide===10)return '<h2>The optimum</h2>'+chart()+'<p>We see that S is optimized at 45° for the difference between Alice and Bobs first and second angles! But what about the angle difference between Alice and Bob? Proceed to find out!</p>';
+ return `<h2>Radio ${slide===7?'both ships':slide<4?'Alice':'Bob'}</h2><p>${I[1]}</p><input class="lcd" id="inp" inputmode="decimal" autocomplete="off" value="${D[I[0]]??''}" aria-label="Angle in degrees"><p class="err" id="err"></p>`}
+function ui(){const m=slide===6||slide===8;$('next').disabled=busy||(m&&!R[slide]);$('back').disabled=busy;$('back').style.visibility=slide===0?'hidden':'';
+ $('navr').innerHTML=slide===10?'<a class="btn go chf" href="bell_fleet_game.html">Launch mission ▸</a>':'<button class="btn chf" id="next">Continue ▸</button>';
+ if(slide!==10){$('next').disabled=busy||(m&&!R[slide]);$('next').onclick=go}}
+function render(){$('lamps').innerHTML=Array.from({length:11},(_,i)=>`<i class="${i<slide?'d':i===slide?'n':''}"></i>`).join('');
+ $('body').innerHTML=slideHTML();idleScene();ui();const I=INP[slide];
+ if(I){const f=$('inp');f.focus();f.oninput=()=>{const v=num(f.value);D[I[0]]=v;$('err').textContent='';idleScene()}}
+ if(slide===6||slide===8)startMeasure()}
+const num=s=>/^\d*\.?\d+$/.test(s.trim())&&+s<=360?+s:null;
+function go(){if(busy)return;const I=INP[slide];
+ if(I){const v=num($('inp').value);if(v==null){$('err').textContent='Please enter a valid number between 0 and 360.';return}D[I[0]]=v}
+ slide=Math.min(10,slide+1);render()}
+$('back').onclick=()=>{if(!busy&&slide>0){slide--;render()}};
+addEventListener('keydown',e=>{if(busy||e.ctrlKey||e.metaKey||e.altKey)return;if(INP[slide]){if(e.key==='Enter')go();return}
+ if(slide!==10&&!(e.target&&e.target.tagName==='BUTTON')&&!((slide===6||slide===8)&&!R[slide]))go()});
+$('mode').className='mode'+(LIVE?' live':'');$('modet').textContent=LIVE?'Server connected':'Simulation (run server.py for hardware)';
+
+/* ===================== MOVING STARS ===================== */
+const cv=$('sky'),cx=cv.getContext('2d'),stars=Array.from({length:170},()=>({x:Math.random(),y:Math.random(),z:Math.random()}));let W,H;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener('resize',rs);
+function sky(move){cx.clearRect(0,0,W,H);cx.fillStyle='#cfe0ff';for(const s of stars){if(move){s.y+=.00008+s.z*.0005;if(s.y>1)s.y=0}cx.globalAlpha=.25+s.z*.7;const z=.6+s.z*1.6;cx.fillRect(s.x*W,s.y*H,z,z)}if(move)requestAnimationFrame(()=>sky(true))}
+sky(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+render();
+</script>
+</body>
+</html>

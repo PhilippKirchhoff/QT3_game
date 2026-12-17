@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bell Fleet: Hardware Mode</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#03050d;--text:#dce8ff;--mute:#7e92bd;--alice:#5ee7ff;--bob:#ff7ad9;--foe:#ff5d4d;--gold:#ffd36b;--ok:#6dffb0;--holo:#5ee7ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#03050d;--text:#dce8ff}}
+:root[data-theme="dark"]{--bg:#03050d;--text:#dce8ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#101d44 0%,var(--bg) 62%);color:var(--text);font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;min-height:100vh}
+main{max-width:min(1320px,calc(84vh*1.73));margin:0 auto;padding:8px 10px 18px}
+.chf{--c:22px;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.view{position:relative}
+svg{display:block;width:100%;height:auto}
+/* hologram */
+.holo{position:absolute;left:50%;top:33%;width:clamp(340px,35%,540px);transform:translateX(-50%) scale(.92);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;background:var(--holo);padding:1.5px;--c:16px;animation:fl 5s infinite}
+.holo.on{opacity:1;transform:translateX(-50%) scale(1)}
+.hin{position:relative;overflow:hidden;--c:15px;padding:12px 14px 10px;background:linear-gradient(#0b3a55d9,#06223ccc),repeating-linear-gradient(0deg,#5ee7ff18 0 1px,#0000 1px 3px);color:#bff4ff;font-size:clamp(.7rem,1vw,.95rem)}
+.hin::before{content:"";position:absolute;left:0;right:0;height:26px;top:-30px;background:linear-gradient(#0000,#5ee7ff33,#0000);animation:sc 3.2s linear infinite}
+.hh{color:var(--holo);font-weight:600;margin-bottom:8px;text-shadow:0 0 8px var(--holo)}
+@keyframes sc{to{top:110%}}@keyframes fl{0%,92%,100%{filter:none}94%{filter:brightness(1.5)}96%{filter:brightness(.8)}}
+#tally{display:grid;grid-template-columns:1.2fr repeat(4,1fr) 1.2fr;gap:4px;align-items:stretch}
+.th{color:#7fc7d8;font-size:.7rem;text-align:center}
+.rl,.cell,.ec{border:1px solid #5ee7ff30;border-radius:4px;padding:5px 4px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-variant-numeric:tabular-nums;min-height:30px}
+.rl small{font-size:.6rem;color:#7fc7d8;text-align:center}.cell{color:#7fc7d8;gap:1px}.cell b{font-weight:600}.cell small{font-size:.56rem;color:#7fc7d8;white-space:nowrap;opacity:.85}.cell.on small{color:#ffe9b0;opacity:1}
+.rowon.rl,.rowon.ec{border-color:#5ee7ffaa;background:#5ee7ff14}
+.cell.on{color:#fff;background:#ffd36b2b;border-color:var(--gold);box-shadow:0 0 10px #ffd36b88}
+.ec b{color:var(--gold)}.gz{display:block;position:relative;width:100%;height:4px;background:#5ee7ff22;margin-top:3px}
+.gz::after{content:"";position:absolute;left:50%;top:-2px;width:1px;height:8px;background:#7fc7d8}
+.gz u{position:absolute;top:0;height:4px;left:50%;width:0}
+.term{display:grid;grid-template-columns:1.6fr 1fr 1fr;padding:3px 0;border-bottom:1px dashed #5ee7ff30;opacity:0;transition:opacity .4s;font-variant-numeric:tabular-nums}
+.term.on{opacity:1}.term span:nth-child(n+2){text-align:right}
+.big{font-size:1.9rem;font-weight:600;color:var(--gold);text-shadow:0 0 12px #ffd36b88;margin:6px 0 0;font-variant-numeric:tabular-nums}
+.scale{position:relative;height:8px;margin:12px 0 18px;background:linear-gradient(90deg,#2a4f7f 0 67%,#7a6320 67% 78%,#1b7a55 78%)}
+.scale i{position:absolute;top:-4px;width:3px;height:16px;background:#fff;box-shadow:0 0 8px #fff;transition:left .6s}
+.scale s{position:absolute;top:11px;font-size:.62rem;color:#7fc7d8;text-decoration:none;transform:translateX(-50%)}
+#verd{margin:4px 0 6px;color:#e4fbff;line-height:1.35}
+.lnk{background:none;border:0;color:var(--holo);font:inherit;font-size:.74rem;text-decoration:underline;cursor:pointer;padding:2px 8px 0 0;pointer-events:auto}
+.holo.on .lnk{pointer-events:auto}
+.note{color:#7fc7d8;font-size:.68rem;margin:4px 0 0}
+/* dash */
+.dash{background:#34456f;padding:2px;--c:30px;filter:drop-shadow(0 8px 18px #000a);margin-top:-14px;position:relative}
+.in{--c:28px;background:linear-gradient(#1a2547,#0c1328 40%,#0a1022);padding:26px 22px 20px;display:grid;grid-template-columns:1.1fr .8fr 1.1fr;gap:20px;position:relative;
+background-image:radial-gradient(circle,#5c6c99 0 2.5px,#0000 3px),radial-gradient(circle,#5c6c99 0 2.5px,#0000 3px),radial-gradient(circle,#5c6c99 0 2.5px,#0000 3px),radial-gradient(circle,#5c6c99 0 2.5px,#0000 3px),linear-gradient(#1a2547,#0c1328 40%,#0a1022);
+background-size:12px 12px,12px 12px,12px 12px,12px 12px,100% 100%;background-position:36px 14px,calc(100% - 36px) 14px,36px calc(100% - 14px),calc(100% - 36px) calc(100% - 14px),0 0;background-repeat:no-repeat}
+.haz{position:absolute;left:60px;right:60px;top:0;height:7px;opacity:.75;background:repeating-linear-gradient(-45deg,#ffd36b 0 8px,#101830 8px 16px)}
+.zone{position:relative;min-width:0}.zone+.zone::before{content:"";position:absolute;left:-10px;top:4px;bottom:4px;width:2px;background:linear-gradient(#0000,#3a4a7a,#0000)}
+.zt{font-size:.78rem;color:var(--mute);margin:0 0 10px}
+.lcd{display:block;font-size:2.1rem;font-weight:600;color:var(--alice);background:#02101a;border:1px solid #1b4a5c;padding:4px 14px;text-shadow:0 0 12px var(--alice);box-shadow:inset 0 0 14px #000;margin-bottom:12px;font-variant-numeric:tabular-nums;text-align:right;--c:8px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:repeating-linear-gradient(90deg,#4d5f93 0 1px,#0000 1px 6.66%) bottom/100% 8px no-repeat;background-color:#0000}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:#02070f;border:1px solid #29395f;border-radius:3px}
+input[type=range]::-moz-range-track{height:6px;background:#02070f;border:1px solid #29395f;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:26px;margin-top:-11px;background:linear-gradient(#e7efff,#7e8db5 55%,#47557e);border:1px solid #fff8;clip-path:polygon(0 20%,20% 0,80% 0,100% 20%,100% 80%,80% 100%,20% 100%,0 80%);box-shadow:0 0 8px #5ee7ff}
+input[type=range]::-moz-range-thumb{width:20px;height:24px;background:linear-gradient(#e7efff,#7e8db5 55%,#47557e);border:1px solid #fff8;border-radius:4px}
+input:focus-visible,.core:focus-visible,.lnk:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.pairs{font-size:.78rem;color:var(--mute);margin-top:8px;line-height:1.5}
+/* core button */
+.core-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
+.core{position:relative;width:128px;height:128px;border-radius:50%;border:0;cursor:pointer;color:#e9fbff;font:600 1rem "Chakra Petch",system-ui,sans-serif;background:radial-gradient(circle at 50% 30%,#2f6fa0,#0f2a4d 62%,#071428);box-shadow:inset 0 2px 0 #ffffff33,inset 0 -8px 14px #0008,0 0 0 6px #0c1530,0 0 0 8px #3d4f82,0 0 22px #5ee7ff66;transition:transform .15s,box-shadow .3s}
+.core::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid #5ee7ff;opacity:0;animation:pulse 2.4s ease-out infinite}
+.core::after{content:"";position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(from 0deg,#0000 0 70%,var(--holo));-webkit-mask:radial-gradient(circle,#0000 calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(circle,#0000 calc(100% - 4px),#000 calc(100% - 3px));opacity:0}
+.core:hover:not(:disabled){transform:scale(1.05);box-shadow:inset 0 2px 0 #fff4,inset 0 -8px 14px #0008,0 0 0 6px #0c1530,0 0 0 8px #7fd9ff,0 0 36px #5ee7ffaa}
+.core:active:not(:disabled){transform:scale(.95);box-shadow:inset 0 6px 16px #000b,0 0 0 6px #0c1530,0 0 0 8px #3d4f82}
+.core:disabled{cursor:progress}
+.core[data-s=scanning]::after,.core[data-s=computing]::after{opacity:1;animation:spin 1s linear infinite}.core[data-s=scanning]::before,.core[data-s=computing]::before{animation:none}
+.core[data-s=scanned]{background:radial-gradient(circle at 50% 30%,#a07a1f,#4d3a0c 62%,#241a06);box-shadow:inset 0 2px 0 #fff4,0 0 0 6px #0c1530,0 0 0 8px #b99430,0 0 28px #ffd36b88}
+.core[data-s=scanned]::before{border-color:var(--gold)}
+.core[data-s=result]{background:radial-gradient(circle at 50% 30%,#2a7a5a,#0f3a2b 62%,#06180f)}
+.core[data-s=result]::before{border-color:var(--ok)}
+@keyframes pulse{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.18);opacity:0}}@keyframes spin{to{transform:rotate(360deg)}}
+/* tracker */
+.st{display:flex;gap:10px;align-items:flex-start;font-size:.8rem;color:#5d6e99;margin-bottom:9px;line-height:1.3}
+.st i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:3px;background:#162347;border:1px solid #3a4a7a;transition:all .3s}
+.st.now{color:var(--text)}.st.now i{background:var(--gold);box-shadow:0 0 10px var(--gold);animation:bl 1.2s infinite}
+.st.done{color:#9fb3e0}.st.done i{background:var(--ok);box-shadow:0 0 8px #6dffb088;border-color:var(--ok)}
+@keyframes bl{50%{opacity:.4}}
+.els{display:flex;gap:6px;margin-top:5px}
+.el{font-size:.68rem;padding:2px 7px;background:#0a1228;border:1px solid #2c3b66;color:#5d6e99;border-radius:3px;transition:all .3s}
+.el.now{border-color:var(--gold);color:var(--gold);animation:bl 1s infinite}.el.on{border-color:var(--ok);color:var(--ok);background:#0d2a22;box-shadow:0 0 8px #6dffb044}
+.runs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{font-size:.7rem;border:1px solid #2c3b66;border-radius:999px;padding:2px 9px;color:#9fb3e0}
+.chip.q{border-color:var(--ok);color:var(--ok)}.chip.i{border-color:var(--gold);color:var(--gold)}
+.radio{background:#34456f;padding:2px;--c:22px;margin-top:14px}.rin{--c:20px;background:#070d1c;padding:12px 16px;font-size:.84rem}
+.rlog{min-height:3.4em;max-height:7.6em;overflow:auto;margin-bottom:8px;line-height:1.5}.rlog .me{color:var(--gold)}.rlog .al{color:var(--alice)}.rlog .bo{color:var(--bob)}.rlog .sy{color:var(--mute)}
+.rcmd{display:flex;gap:8px;align-items:center}.rcmd>span{color:var(--gold)}.rcmd input{flex:1;min-width:0;background:#02101a;border:1px solid #1b4a5c;color:#dff8ff;font:inherit;padding:9px 10px;border-radius:4px;box-shadow:inset 0 0 10px #000}
+.tx{font:600 .85rem "Chakra Petch",system-ui,sans-serif;color:var(--gold);background:linear-gradient(#2a2a14,#14130a);border:1px solid var(--gold);border-radius:6px;padding:9px 14px;cursor:pointer;transition:box-shadow .2s,transform .1s}.tx:hover{box-shadow:0 0 14px #ffd36b88}.tx:active{transform:scale(.95)}
+.rad{display:grid;grid-template-columns:84px 1fr 124px;gap:16px}.ant svg{width:100%;height:auto;max-height:150px;overflow:visible}
+.arc{opacity:.18}.air .arc{animation:ar 1s ease-out infinite}.air .arc:nth-child(2){animation-delay:.25s}.air .arc:nth-child(3){animation-delay:.5s}@keyframes ar{0%{opacity:1}100%{opacity:.1}}
+.beacon{animation:bl 1.4s infinite}.mid{min-width:0}
+.freq{display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--mute);margin-bottom:8px}.lcd2{background:#02101a;border:1px solid #1b4a5c;color:var(--alice);padding:2px 10px;text-shadow:0 0 8px var(--alice);font-variant-numeric:tabular-nums}
+.led{width:9px;height:9px;border-radius:50%;background:#2a3a5c;transition:all .2s}.led.on{background:#6dffb0;box-shadow:0 0 9px #6dffb0}#ledTX.on{background:var(--gold);box-shadow:0 0 9px var(--gold)}
+.side{display:flex;flex-direction:column;gap:10px;align-items:center}.grille{width:100%;height:46px;border-radius:6px;background:repeating-linear-gradient(90deg,#02050c 0 3px,#25345c 3px 6px);border:1px solid #34456f}
+.meter{display:flex;gap:4px;align-items:flex-end;height:34px}.meter i{width:10px;height:6px;background:var(--ok);border-radius:2px;opacity:.5}.air .meter i{animation:mt .45s ease-in-out infinite alternate}.meter i:nth-child(2){animation-delay:.1s}.meter i:nth-child(3){animation-delay:.2s}.meter i:nth-child(4){animation-delay:.05s}.meter i:nth-child(5){animation-delay:.15s}@keyframes mt{to{height:32px;opacity:1}}
+.knob{width:44px;height:44px;border-radius:50%;background:conic-gradient(#e7efff,#47557e,#e7efff,#47557e,#e7efff);border:3px solid #0c1530;box-shadow:0 0 0 2px #3d4f82;position:relative;transition:transform .6s}.knob::after{content:"";position:absolute;left:50%;top:3px;width:3px;height:12px;margin-left:-1.5px;background:#111}.air .knob{transform:rotate(70deg)}
+@media(max-width:760px){.rad{grid-template-columns:60px 1fr}.side{display:none}}
+.sig{position:fixed;inset:0;z-index:50;background:#02050ccc;backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:14px}.sig[hidden]{display:none}
+.sigp{background:var(--holo);padding:1.5px;--c:24px;max-width:860px;width:100%;max-height:92vh;display:flex}
+.sigi{--c:23px;overflow:auto;flex:1;padding:24px 30px;background:linear-gradient(#0b3a55f2,#06223cf2),repeating-linear-gradient(0deg,#5ee7ff18 0 1px,#0000 1px 3px);color:#cdf6ff;line-height:1.55;font-size:.95rem}
+.sigi h2{margin:0 0 8px;color:var(--holo);text-shadow:0 0 10px var(--holo);font-size:1.35rem}.sigi p{margin:10px 0}
+.sigv{color:var(--gold);font-weight:600}.sige{color:#fff;font-weight:600}.eq{text-align:center;font-size:1.1rem;background:#02101a;border:1px solid #1b4a5c;padding:8px}
+.sigbtn{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.tw{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.25}}
+@media(max-width:760px){.in{grid-template-columns:1fr}.zone+.zone::before{display:none}.holo{width:92%;top:20%}.hin{font-size:.66rem;padding:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<!--HW_CONFIG-->
+</head>
+<body>
+<main>
+<div class="view">
+<svg viewBox="0 0 900 520" role="img" aria-label="Windshield view of Alice and Bob's ships and polarizer shields">
+<defs>
+<linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6f9f"/><stop offset="1" stop-color="#1b2748"/></linearGradient>
+<linearGradient id="fr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3558"/><stop offset=".5" stop-color="#121a33"/><stop offset="1" stop-color="#1d2748"/></linearGradient>
+<radialGradient id="gA"><stop offset="0" stop-color="#5ee7ff" stop-opacity=".35"/><stop offset="1" stop-color="#5ee7ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="gB"><stop offset="0" stop-color="#ff7ad9" stop-opacity=".35"/><stop offset="1" stop-color="#ff7ad9" stop-opacity="0"/></radialGradient>
+<radialGradient id="gF"><stop offset="0" stop-color="#ff5d4d" stop-opacity=".5"/><stop offset="1" stop-color="#ff5d4d" stop-opacity="0"/></radialGradient>
+<clipPath id="clip"><circle r="80"/></clipPath>
+<filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<path id="ship" d="M0,-52 L16,8 L54,38 L54,52 L18,40 L10,60 L-10,60 L-18,40 L-54,52 L-54,38 L-16,8Z"/>
+</defs>
+<rect width="900" height="520" fill="#02040a"/>
+<g id="stars"></g>
+<circle cx="450" cy="95" r="90" fill="url(#gF)"/>
+<g transform="translate(450,92)"><path d="M-70,10 L-30,-22 L30,-22 L70,10 L40,26 L-40,26Z" fill="#2a1418" stroke="var(--foe)" stroke-width="2"/><path d="M-26,-22 L-12,-40 L12,-40 L26,-22" fill="#3a1b20" stroke="var(--foe)" stroke-width="1.5"/><circle r="9" fill="var(--foe)"/><circle r="4" fill="#fff"/><circle cx="-48" cy="10" r="3.5" fill="var(--foe)"/><circle cx="48" cy="10" r="3.5" fill="var(--foe)"/></g>
+<g id="beams"></g>
+<g transform="translate(165,385) scale(1.25)"><circle cy="50" r="38" fill="url(#gA)"/><use href="#ship" fill="url(#hull)" stroke="var(--alice)" stroke-width="1.6"/><rect x="-5" y="-22" width="10" height="22" rx="4" fill="var(--alice)" opacity=".8"/></g>
+<g transform="translate(735,385) scale(1.25)"><circle cy="50" r="38" fill="url(#gB)"/><use href="#ship" fill="url(#hull)" stroke="var(--bob)" stroke-width="1.6"/><rect x="-5" y="-22" width="10" height="22" rx="4" fill="var(--bob)" opacity=".8"/></g>
+<g id="shA" transform="translate(165,280)"></g><g id="shB" transform="translate(735,280)"></g>
+<text x="165" y="484" text-anchor="middle" fill="var(--alice)" font-size="20" font-weight="600">Alice</text>
+<text x="735" y="484" text-anchor="middle" fill="var(--bob)" font-size="20" font-weight="600">Bob</text>
+<text id="rA" x="165" y="134" text-anchor="middle" fill="var(--mute)" font-size="13"></text>
+<text id="rB" x="735" y="134" text-anchor="middle" fill="var(--mute)" font-size="13"></text>
+<text x="165" y="150" text-anchor="middle" fill="#6f82b0" font-size="10.5">solid line = measured axis · dashed = other setting</text><text x="735" y="150" text-anchor="middle" fill="#6f82b0" font-size="10.5">solid line = measured axis · dashed = other setting</text>
+<path fill-rule="evenodd" fill="url(#fr)" d="M0,0H900V520H0Z M72,30 Q450,2 828,30 Q872,260 848,494 Q450,516 52,494 Q28,260 72,30Z"/>
+<path fill="none" stroke="#5ee7ff" stroke-opacity=".35" stroke-width="1.5" d="M72,30 Q450,2 828,30 Q872,260 848,494 Q450,516 52,494 Q28,260 72,30Z"/>
+<path d="M450,6 V30" stroke="#0a0f20" stroke-width="12"/>
+<polygon points="110,40 330,34 250,300 90,300" fill="#fff" opacity=".035"/>
+<g fill="#3d4a73"><circle cx="30" cy="30" r="4"/><circle cx="870" cy="30" r="4"/><circle cx="30" cy="490" r="4"/><circle cx="870" cy="490" r="4"/></g>
+</svg>
+
+<div class="holo chf" id="holo"><div class="hin chf">
+<div id="hT"><div class="hh" id="hHead">Coincidence tally</div><div id="tally"></div>
+<p class="note">Each cell: the count, over the axis angles (Alice°/Bob°). VV: both as set. HH: both turned +90°. VH: Bob +90°. HV: Alice +90°. E = +VV +HH −VH −HV.</p></div>
+<div id="hS" hidden><div class="hh">Combining the four E values</div><div id="terms"></div>
+<div class="big" id="sval">S = —</div>
+<div class="scale"><i id="mk" style="left:0"></i><s style="left:0">0</s><s style="left:70.7%">2</s><s style="left:100%">2.83</s></div>
+<p id="verd"></p>
+<p class="note">Real equipment is imperfect, so values near 2 are often inconclusive.</p>
+<p class="note" style="color:var(--gold)">Confident? Radio your call to Alice and Bob below.</p></div>
+<div id="hR" hidden><div class="hh" id="rH"></div><p id="rT"></p><p class="note" id="rS"></p><button class="lnk" id="bSig">Real-world significance ▸</button> <button class="lnk" id="bNew">Start next round</button></div>
+</div></div>
+</div>
+
+<div class="dash chf"><div class="in chf"><div class="haz"></div>
+<div class="zone"><p class="zt">Radio: angle difference Δ</p>
+<output class="lcd chf" id="od">22.5°</output>
+<input id="sd" type="range" min="0" max="90" step="0.5" value="22.5" aria-label="Angle difference Delta in degrees">
+<div class="pairs" id="pairs"></div></div>
+<div class="zone"><div class="core-wrap"><button class="core" id="core" data-s="ready">Scan</button></div></div>
+<div class="zone"><p class="zt">Mission</p>
+<div class="st" id="s1"><i></i><div>Set Δ. The other angles stay 45° away.</div></div>
+<div class="st" id="s2"><i></i><div>Scan. Each pairing gives one E; you need all four.<div class="els"><span class="el" id="el0">E₁</span><span class="el" id="el1">E₂</span><span class="el" id="el2">E₃</span><span class="el" id="el3">E₄</span></div></div></div>
+<div class="st" id="s3"><i></i><div>Compute S = E₁ − E₂ + E₃ + E₄. One scan gives one S; try several Δ.</div></div>
+<div class="runs" id="runs"></div></div>
+</div></div>
+<div class="radio chf" id="radio"><div class="rin chf"><div class="rad"><div class="ant"><svg viewBox="0 0 80 120" aria-hidden="true"><path d="M40 118V58" stroke="#8da2d6" stroke-width="3"/><path d="M22 118h36" stroke="#4d5f93" stroke-width="4"/><path d="M22 52Q40 72 58 52Z" fill="#26345f" stroke="#8da2d6"/><path d="M40 56V38" stroke="#8da2d6" stroke-width="2"/><circle class="beacon" cx="40" cy="34" r="4" fill="#ff5d4d"/><g fill="none" stroke="#5ee7ff" stroke-width="2" stroke-linecap="round"><path class="arc" d="M28 24A18 18 0 0 1 52 24"/><path class="arc" d="M20 16A30 30 0 0 1 60 16"/><path class="arc" d="M12 8A42 42 0 0 1 68 8"/></g></svg></div><div class="mid"><div class="freq"><span class="led" id="ledRX"></span>RX<span class="lcd2">Ch 7 · 142.88 MHz</span><span class="led" id="ledTX"></span>TX</div>
+<div class="rlog" id="rlog" aria-live="polite"></div>
+<form class="rcmd" id="rf"><span>&gt;</span><input id="rc" autocomplete="off" placeholder="Radio Alice and Bob: type quantum or classical to end the round (help)" aria-label="Radio command"><button class="tx" type="submit">Transmit</button></form></div><div class="side"><div class="grille"></div><div class="meter"><i></i><i></i><i></i><i></i><i></i></div><div class="knob"></div></div></div>
+</div></div>
+</main>
+<div class="sig" id="sig" hidden><div class="sigp chf"><div class="sigi chf" role="dialog" aria-modal="true" aria-labelledby="sigh">
+<h2 id="sigh">Real-world significance</h2>
+<p class="sigv" id="sigv"></p>
+<p>But what do we actually mean when we say the enemy is quantum or classical? The setup in this game is analogous to the experimental setup used to disprove local hidden variable theory (HVT). This theory pertains to entangled particles, which are particles that appear to be correlated when measured: that is, measuring a property of one particle, such as its polarization, would give information about the other. There were two prevailing theories to describe such particles. One theory, supported by Bell, insisted that they were intrinsically linked and their states were inextricable (quantum theory), while the other, famously known through the Einstein-Podolsky-Rosen or EPR paradox and what we refer to here as hidden variable theory, insisted that particles somehow communicated their polarizations to each other prior to being separated.</p>
+<p>This game was a representation of a real-world setup built to disprove this second idea (HVT). The shields’ axes correspond to real-life polarizer angles, coincidence rates were measured on real quantum hardware, and a half-wave plate together with a pair of nonlinear crystals was used to create entangled photons. When we said the enemy was either quantum or classical, we were referring to whether the light is entangled or follows HVT. The specific inequality we used was the CHSH inequality.</p>
+<p>This inequality uses the expectation value E of the correlation (whether the light was blocked or allowed, i.e. polarized the same way as measured by both polarizers or different ways), which is calculated from the probabilities of the four outcomes:</p>
+<p class="eq">E = P<sub>VV</sub> + P<sub>HH</sub> − P<sub>VH</sub> − P<sub>HV</sub></p>
+<p>It then defines a value S for four angles a, a′, b, b′ (where a and a′ are two settings of the first polarizer and likewise for b and b′):</p>
+<p class="eq">S = E(a, b) − E(a, b′) + E(a′, b) + E(a′, b′)</p>
+<p>The CHSH inequality states that for any HVT, S cannot be greater than 2 (S less than 2 is inconclusive).</p>
+<p class="sige" id="sige"></p>
+<p class="note" id="sigs" hidden>Note: this run used simulated counts. In the real experiment they come from the quED hardware.</p>
+<div class="sigbtn"><button class="tx" id="sigClose" type="button">Close</button><button class="tx" id="sigNext" type="button">Start next round ▸</button></div>
+</div></div></div>
+<script>
+/* Hardware settings are injected by server.py (your hardware methods live there).
+   If you open this file directly without the server, no config is injected and the built-in simulation runs. */
+const HW = Object.assign({integrationSeconds:1, aliceBaseAngle:0, groundTruth:'quantum', counts:{}, measureCoincidences:null}, window.__HW_CONFIG__ || {});
+if (window.__HW_CONFIG__) HW.measureCoincidences = async ({alpha, beta, seconds}) => {
+  const r = await fetch(`/measure?alpha=${alpha}&beta=${beta}&seconds=${seconds}`);
+  if (!r.ok) throw new Error(await r.text());
+  const j=await r.json();if(j.source!=='hardware')simUsed=true;return j.coincidences;
+};
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const frame=()=>new Promise(r=>requestAnimationFrame(r)),sleep=ms=>new Promise(r=>setTimeout(r,ms)),fmt=x=>(((x%180)+180)%180).toFixed(1).replace('.0','');
+const stars=[];for(let i=0;i<130;i++){const z=Math.random(),c=mk('circle',{cx:Math.random()*900,cy:Math.random()*520,r:.3+z*1.4,fill:'#cfe0ff',opacity:.25+z*.65},$('stars'));stars.push({c,y:+c.getAttribute('cy'),v:6+z*34})}
+function build(id,col){const g=$(id);
+ const ring=mk('circle',{r:96,fill:'none',stroke:col,'stroke-opacity':.15,'stroke-width':10},g);
+ mk('circle',{r:80,fill:col,'fill-opacity':.06,stroke:col,'stroke-width':2},g);
+ const ghost=mk('g',{},g);mk('line',{x1:-90,x2:90,stroke:col,'stroke-width':2,'stroke-dasharray':'5 6',opacity:.45},ghost);
+ const rot=mk('g',{},g),h=mk('g',{'clip-path':'url(#clip)'},rot);
+ for(let k=-72;k<=72;k+=12)mk('line',{x1:-80,x2:80,y1:k,y2:k,stroke:col,'stroke-opacity':.1,'stroke-width':1},h);
+ const bar=mk('line',{x1:-104,x2:104,stroke:col,'stroke-width':4,'stroke-linecap':'round'},rot);
+ mk('line',{x1:-90,x2:90,stroke:'#9fb3e0','stroke-width':1,'stroke-dasharray':'2 5',opacity:.35},g);const arc=mk('path',{fill:'none',stroke:col,'stroke-width':2,opacity:.7},g),tag=mk('text',{fill:col,'font-size':15,'font-weight':600,'text-anchor':'middle'},g);mk('circle',{r:5,fill:'#fff'},g);
+ return{rot,ghost,ring,bar,arc,tag}}
+const SA=build('shA','#5ee7ff'),SB=build('shB','#ff7ad9');
+let cur={A:0,B:0};
+const geo=(S,ang)=>{S.rot.setAttribute('transform',`rotate(${-ang})`);const t=((ang%180)+180)%180,r=t*Math.PI/180,R=58;S.arc.setAttribute('d',`M${R},0 A${R},${R} 0 0 0 ${R*Math.cos(r)},${-R*Math.sin(r)}`);S.tag.setAttribute('x',116*Math.cos(r));S.tag.setAttribute('y',-116*Math.sin(r)+5);S.tag.textContent=t.toFixed(1).replace('.0','')+'°'};
+const paint=()=>{geo(SA,cur.A);geo(SB,cur.B)};
+const ghosts=(ga,gb)=>{SA.ghost.setAttribute('transform',`rotate(${-ga})`);SB.ghost.setAttribute('transform',`rotate(${-gb})`)};
+function label(A,B,on){$('rA').textContent=`Alice axis ${fmt(A)}°`;$('rB').textContent=`Bob axis ${fmt(B)}°`;for(const S of[SA,SB]){S.bar.setAttribute('stroke-width',on?6:4);S.bar.setAttribute('filter',on?'url(#glow)':'')}}
+async function tween(A,B,ms=800){const A0=cur.A,B0=cur.B,t0=performance.now();for(;;){const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-2*(1-k)**2;cur.A=A0+(A-A0)*e;cur.B=B0+(B-B0)*e;paint();if(k>=1)break;await frame()}}
+const flash=S=>{S.ring.setAttribute('stroke-opacity',.75);setTimeout(()=>S.ring.setAttribute('stroke-opacity',.15),70)};
+
+let enemy,V,state='ready',run=null,log=[],bestS=0,called='',simUsed=!window.__HW_CONFIG__;
+const FLUX=2400,T=HW.integrationSeconds,a0=HW.aliceBaseAngle,PAIRS=[[0,0],[0,1],[1,0],[1,1]],NAMES=['a–b','a–b′','a′–b','a′–b′'],OUT=[['VV',0,0,1],['HH',90,90,1],['VH',0,90,-1],['HV',90,0,-1]];
+function w(A,B){const th=(B-A)*Math.PI/180;if(enemy==='quantum')return .5*Math.cos(th)**2;let f=((th%Math.PI)+Math.PI)%Math.PI;if(f>Math.PI/2)f=Math.PI-f;return .5-f/Math.PI}
+const gauss=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return(u-3)*Math.SQRT2};
+const sample=(A,B)=>{const m=FLUX*T*(V*w(A,B)+(1-V)/4);return Math.max(0,Math.round(m+Math.sqrt(m)*gauss()))};
+// ===== DATA SOURCE: c={A,B,r,k,nm} (axis angles in degrees) -> coincidence count =====
+// ===== DATA SOURCE: where coincidence counts enter the game (configure in the HW box at the top) =====
+async function getCount(c){
+ const alpha=((c.A%180)+180)%180,beta=((c.B%180)+180)%180;
+ if(HW.measureCoincidences){try{return await HW.measureCoincidences({alpha,beta,seconds:T,pairing:NAMES[c.r],outcome:c.nm})}catch(e){say('sy','Hardware error: '+e.message+' (count recorded as 0)');return 0}}
+ const h=HW.counts[fmt(c.A)+','+fmt(c.B)];
+ return h!=null?h:sample(c.A,c.B)}
+// ===== YOUR PHYSICS: the four counts of one pairing -> probabilities -> E =====
+// counts = [C_VV, C_HH, C_VH, C_HV]. Edit this to change how P and E are computed.
+function pairingE(counts){const N=counts.reduce((x,y)=>x+y,0)||1,P=counts.map(c=>c/N);return{P,E:P[0]+P[1]-P[2]-P[3]}}
+function buildTable(d){let h='<div class="th">Pair</div>'+OUT.map(o=>`<div class="th">${o[3]>0?'+':'−'}${o[0]}</div>`).join('')+'<div class="th">E</div>';
+ NAMES.forEach((n,r)=>{const[ia,ib]=PAIRS[r];h+=`<div class="rl" data-r="${r}">${n}<small>${fmt(a0+45*ia)}°, ${fmt(a0+d+45*ib)}°</small></div>`+OUT.map((o,k)=>`<div class="cell" id="c${r}${k}"><b>—</b><small>${fmt(a0+45*ia+o[1])}°/${fmt(a0+d+45*ib+o[2])}°</small></div>`).join('')+`<div class="ec" data-r="${r}"><b id="e${r}">—</b><i class="gz"><u id="g${r}"></u></i></div>`});$('tally').innerHTML=h}
+function setE(r,v){$('e'+r).textContent=v.toFixed(2);const u=$('g'+r).style;u.left=(v>=0?50:50+v*50)+'%';u.width=Math.abs(v)*50+'%';u.background=v>=0?'#ffd36b':'#ff7ad9'}
+const rowOn=r=>document.querySelectorAll('#tally [data-r]').forEach(e=>e.classList.toggle('rowon',+e.dataset.r===r));
+
+function ui(){const S=state,L={ready:'Scan',scanning:'Scanning',scanned:'Compute S',computing:'Computing',result:'New Δ',over:'Next round'};
+ $('core').dataset.s=S;$('core').textContent=L[S];$('core').disabled=S==='scanning'||S==='computing';$('sd').disabled=S==='scanning'||S==='computing';
+ $('s1').className='st '+(S==='ready'?'now':'done');$('s2').className='st '+(S==='ready'?'':S==='scanning'?'now':'done');
+ $('s3').className='st '+(S==='scanned'||S==='computing'?'now':S==='result'?'done':'');
+ for(let r=0;r<4;r++)$('el'+r).className='el '+(run&&S!=='ready'&&run.n>r?'on':run&&S==='scanning'&&run.cur===r?'now':'')}
+function readout(){const d=+$('sd').value;$('od').textContent=d.toFixed(1)+'°';
+ $('pairs').innerHTML=`Alice a = ${a0}°, a′ = 45°<br>Bob b = ${fmt(a0+d)}°, b′ = ${fmt(a0+d+45)}°`}
+function idle(){const b=a0+ +$('sd').value;cur={A:a0,B:b};paint();ghosts(a0+45,b+45);label(a0,b,false);readout()}
+$('sd').addEventListener('input',()=>{if(state==='ready'||state==='scanned'||state==='result'){state='ready';run=null;$('holo').classList.remove('on');idle();ui()}});
+
+async function takeData(){
+ state='scanning';const d=+$('sd').value,a=a0,b=a+d,N0=FLUX*T;run={d,E:[0,0,0,0],n:0,cur:0};
+ buildTable(d);$('hT').hidden=false;$('hR').hidden=true;$('hS').hidden=true;$('holo').classList.add('on');ui();
+ for(let r=0;r<4;r++){const[ia,ib]=PAIRS[r];rowOn(r);run.cur=r;ui();let cs=[];
+  $('hHead').textContent=`Pairing ${r+1} of 4: ${NAMES[r]} (Alice ${fmt(a+45*ia)}°, Bob ${fmt(b+45*ib)}°)`;
+  for(let k=0;k<4;k++){const[nm,fa,fb,sg]=OUT[k],A=a+45*ia+fa,B=b+45*ib+fb;
+   document.querySelectorAll('.cell.on').forEach(e=>e.classList.remove('on'));$(`c${r}${k}`).classList.add('on');
+   ghosts(a+45*(1-ia),b+45*(1-ib));label(A,B,true);$('hHead').textContent=`Pairing ${r+1}/4 · ${nm}: Alice ${fmt(A)}°, Bob ${fmt(B)}°`;await tween(A,B);
+   const tgt=await getCount({A,B,r,k,nm}),t0=performance.now();let lf=0;
+   for(;;){const q=Math.min(1,(performance.now()-t0)/550),c=Math.round(tgt*q);$(`c${r}${k}`).firstChild.textContent=c;if(k===3)setE(r,pairingE([...cs,c]).E);
+    if(c-lf>=Math.max(1,tgt/10)){lf=c;flash(SA);flash(SB)}if(q>=1)break;await frame()}
+   cs.push(tgt)}
+  {const q=pairingE(cs);run.E[r]=q.E;q.P.forEach((p,k)=>{$(`c${r}${k}`).title='P='+p.toFixed(3)});console.log(NAMES[r],{counts:cs,P:q.P,E:q.E})}run.n=r+1;ui()}
+ document.querySelectorAll('.cell.on').forEach(e=>e.classList.remove('on'));rowOn(-1);$('hHead').textContent='Scan complete: all four E values collected';
+ idle();state='scanned';ui()}
+
+async function computeS(){
+ state='computing';ui();const[E1,E2,E3,E4]=run.E,sg=[1,-1,1,1],lab=['E₁  a–b','E₂  a–b′','E₃  a′–b','E₄  a′–b′'];
+ $('hT').hidden=true;$('hS').hidden=false;$('sval').textContent='S = 0.00';$('verd').textContent='';$('mk').style.left='0';
+ $('terms').innerHTML='<div class="term on" style="color:#7fc7d8"><span>Term</span><span>Value</span><span>Total</span></div>'+run.E.map((e,i)=>`<div class="term" id="t${i}"><span>${sg[i]<0?'−':'+'} ${lab[i]}</span><span>${e.toFixed(2)}</span><span id="tt${i}"></span></div>`).join('');
+ let tot=0;for(let i=0;i<4;i++){await sleep(520);tot+=sg[i]*run.E[i];$('t'+i).classList.add('on');$('tt'+i).textContent=tot.toFixed(2)}
+ const S=tot;await sleep(300);$('sval').textContent='S = '+S.toFixed(2);$('mk').style.left=Math.max(0,Math.min(100,S/2.83*100))+'%';
+ const edge=Math.min(run.d%45,45-run.d%45)<8;let cls,msg;
+ if(S<1.9){cls='';msg='Below 2: a preset enemy explains this. A quantum enemy can also score this low at some angles'+(edge?' (your Δ is near 0° or 45°)':'')+'. Try another Δ before deciding.'}
+ else if(S<2.2){cls='i';msg='Inconclusive. Near 2, noise and an imperfect source can’t separate preset from quantum. Try another Δ.'}
+ else{cls='q';msg='Clearly above 2: a preset enemy can’t do this. Prepare for a quantum enemy.'}
+ $('verd').textContent=msg;bestS=Math.max(bestS,S);log.push(`<span class="chip ${cls}">Δ ${run.d.toFixed(1)}° → S ${S.toFixed(2)}</span>`);$('runs').innerHTML=log.join('');state='result';ui()}
+
+function newEnemy(){enemy=HW.groundTruth;V=.85;log=[];bestS=0;simUsed=!window.__HW_CONFIG__;run=null;$('sig').hidden=true;state='ready';$('runs').innerHTML='';$('hR').hidden=true;$('holo').classList.remove('on');$('rlog').innerHTML='';say('sy','Enemy sighted. Comms open. Type help for commands.');idle();ui()}
+$('core').onclick=()=>{if(state==='ready')takeData();else if(state==='scanned')computeS();else if(state==='result'){state='ready';run=null;$('holo').classList.remove('on');idle();ui()}else if(state==='over')newEnemy()};
+$('bNew').onclick=newEnemy;
+function blink(id){const e=$(id);e.classList.add('on');setTimeout(()=>e.classList.remove('on'),700)}
+function say(c,t){const d=document.createElement('div');d.className=c;d.textContent=t;$('rlog').appendChild(d);$('rlog').scrollTop=1e9;if(c==='al'||c==='bo')blink('ledRX')}
+function endRound(g){const ok=g===enemy;state='over';called=g;say('al',`Alice: shield profile set for a ${g} enemy. Standing by.`);say('bo','Bob: copy. Standing by.');
+ $('hT').hidden=true;$('hS').hidden=true;$('hR').hidden=false;$('holo').classList.add('on');$('rH').textContent=ok?'Call confirmed':'Wrong call';
+ $('rT').textContent=`You called ${g}. The enemy was ${enemy}. `+(ok?(enemy==='quantum'?'Your S values broke the preset limit of 2.':'You held to S ≤ 2, as a preset enemy requires.'):(enemy==='quantum'?'The enemy was entangled, but your scans never cleared the noise. Try Δ near 22.5°.':'A preset enemy can’t beat S = 2, so a high S was noise or a misread.'));
+ $('rS').textContent=`Scans this round: ${log.length}. Source: ${enemy}.`;ui();setTimeout(()=>{if(state==='over')openSig()},1800)}
+function openSig(){const ok=called===enemy;let end;
+ if(enemy==='quantum'&&bestS>2)end=`Through this game, what you just did is disprove HVT! S cannot be greater than 2 in any case if HVT is true, but you measured S = ${bestS.toFixed(2)}. You can now safely face any threat with your space troop.`;
+ else if(enemy==='quantum')end='This weapon was quantum, but your scans never pushed S above 2, so hidden variable theory was not ruled out this round. Try an offset near 22.5° next time: that is where an entangled source gives its largest S.';
+ else end='This weapon followed hidden variable theory, so S stayed at or below 2, exactly as the CHSH inequality requires. Entangled light is what breaks that limit, and a quantum enemy will show it.';
+ $('sigv').textContent=`Your call: ${called}. The enemy was ${enemy}. ${ok?'Call confirmed.':'Wrong call.'}`;$('sige').textContent=end;$('sigs').hidden=!simUsed;$('sig').hidden=false;document.querySelector('.sigi').scrollTop=0;$('sigClose').focus({preventScroll:true})}
+$('bSig').onclick=openSig;$('sigClose').onclick=()=>{$('sig').hidden=true};$('sigNext').onclick=newEnemy;
+addEventListener('keydown',e=>{if(e.key==='Escape')$('sig').hidden=true});
+$('rf').onsubmit=e=>{e.preventDefault();const t=$('rc').value.trim();$('rc').value='';if(!t)return;say('me','> '+t);$('radio').classList.add('air');blink('ledTX');setTimeout(()=>$('radio').classList.remove('air'),1600);
+ if(state==='over'){say('sy','Round over. Press Next round.');return}
+ const l=t.toLowerCase(),m=l.match(/delta\s+(-?[\d.]+)/),busy=state==='scanning'||state==='computing';
+ if(l==='help'){say('sy','Commands: "delta 22.5" sets the angle difference. "quantum" or "classical" (or "preset") declares your verdict and ends the round.');return}
+ if(m){if(busy){say('sy','Wait for the scan to finish.');return}const v=Math.max(0,Math.min(90,Math.round(+m[1]*2)/2));$('sd').value=v;$('sd').dispatchEvent(new Event('input'));say('al','Alice: copy, a = 0°, a′ = 45°.');say('bo',`Bob: copy, b = ${fmt(v)}°, b′ = ${fmt(v+45)}°.`);return}
+ const q=/quantum|entangled/.test(l),c=/classical|preset/.test(l);
+ if(q===c){say('sy','Unclear. Say "quantum" or "classical".');return}
+ if(busy){say('sy','Scan in progress. Hold your call.');return}
+ endRound(q?'quantum':'classical')};
+
+const beams=$('beams'),live=[];
+function spawn(){const lam=Math.random()*180;[165,735].forEach(tx=>{const g=mk('g',{},beams);mk('rect',{x:-13,y:-1.6,width:26,height:3.2,rx:1.6,fill:'#ff9a8f',transform:`rotate(${-lam})`},g);mk('circle',{r:7,fill:'#ff9a8f',opacity:.18},g);live.push({g,tx,t:0})})}
+let last=0,acc=0;
+function tick(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;acc+=dt;for(const s of stars){s.y=(s.y+s.v*dt)%520;s.c.setAttribute('cy',s.y)}if(acc>(state==='scanning'?.22:.5)){acc=0;spawn()}
+ for(let i=live.length-1;i>=0;i--){const L=live[i];L.t+=dt/1.7;if(L.t>=1){L.g.remove();live.splice(i,1);continue}
+  const e=L.t*L.t*.4+L.t*.6;L.g.setAttribute('transform',`translate(${450+(L.tx-450)*e},${122+63*e})`);L.g.setAttribute('opacity',L.t>.9?(1-L.t)*10:1)}
+ requestAnimationFrame(tick)}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(tick);
+newEnemy();
+</script>
+</body>
+</html>
